@@ -42,6 +42,16 @@ async def lifespan(app):
 app=FastAPI(title="LinkSocial API",version="1.0.0",docs_url=None,redoc_url=None,lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=ORIGINS,allow_credentials=False,
  allow_methods=["GET","POST"],allow_headers=["Content-Type","X-Admin-Token"],max_age=600)
+STATIC_DIR=Path(__file__).parent/"static"
+@app.get("/",include_in_schema=False)
+async def sociallink_home():
+ return FileResponse(STATIC_DIR/"index.html",media_type="text/html")
+@app.get("/style.css",include_in_schema=False)
+async def sociallink_style():
+ return FileResponse(STATIC_DIR/"style.css",media_type="text/css")
+@app.get("/app.js",include_in_schema=False)
+async def sociallink_app():
+ return FileResponse(STATIC_DIR/"app.js",media_type="text/javascript")
 _hits:dict[str,deque[float]]=defaultdict(deque); _sem=asyncio.Semaphore(2)
 
 @app.middleware("http")
