@@ -310,7 +310,7 @@ def public_metrics():
   sessions=db.execute("SELECT COUNT(*) n FROM analytics_sessions").fetchone()["n"]
   backend={r["kind"]:r["n"] for r in db.execute("SELECT kind,SUM(count) n FROM backend_daily GROUP BY kind")}
   ads={}
-  for r in db.execute("SELECT space,type,COUNT(*) n FROM ad_events WHERE code LIKE 'HOUSE-%' GROUP BY space,type"):
+  for r in db.execute("SELECT space,event_type AS type,COUNT(*) n FROM ad_events WHERE code LIKE 'HOUSE-%' GROUP BY space,type"):
    ads.setdefault(r["space"],{})[r["type"]]=r["n"]
  finally: db.close()
  if not ev: ev=ANALYTICS["events"]
