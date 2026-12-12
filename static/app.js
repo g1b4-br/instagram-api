@@ -90,7 +90,7 @@ function setBusy(value){
   busy=value;go.disabled=value;go.classList.toggle("is-busy",value);$("paste").disabled=value;urlInput.readOnly=value;
   form.setAttribute("aria-busy",value?"true":"false");
   $("progress").classList.toggle("active",value);
-  goLabel.textContent=value?"Buscando…":"Ver prévia";
+  goLabel.textContent=value?"Buscando…":"Baixar";
   if(value){
     const started=Date.now();$("elapsed").textContent="0s";
     $("progress-label").textContent="Consultando a publicação…";
@@ -137,7 +137,7 @@ $("paste").addEventListener("click",async()=>{
     const text=await navigator.clipboard.readText();
     if(!text.trim()) throw new Error("empty");
     urlInput.value=text.trim();refreshField();urlInput.focus();track("paste_success",{platform:inspect(text.trim()).platform||undefined});
-    showMessage("info","Link colado","Selecione “Ver prévia” para continuar.");
+    showMessage("info","Link colado","Selecione “Baixar” para continuar.");
   }catch(e){
     urlInput.focus();
     showMessage("info","Cole com o teclado","O navegador não autorizou a leitura automática da área de transferência. Selecione o campo e utilize a opção Colar ou pressione Ctrl+V.");
