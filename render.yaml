@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: linksocial-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: ALLOWED_ORIGINS
+        value: https://sociallink.pages.dev,https://linksocial.pages.dev,https://midia.freegamehunters.com,https://sociallink.freegamehunters.com,https://linksocial.freegamehunters.com
+      - key: RATE_LIMIT_PER_HOUR
+        value: "20"
+      - key: ADMIN_REPORT_TOKEN
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: ADVERTISER_PORTAL_ENABLED
+        value: "false"
+      - key: ADS_DB_PATH
+        value: /tmp/sociallink-ads.sqlite3
+      - key: AD_NOTIFY_EMAIL
+        sync: false
+      - key: AD_NOTIFICATION_WEBHOOK_URL
+        sync: false
+      - key: AD_NOTIFICATION_WEBHOOK_TOKEN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: AD_PIX_KEY
+        sync: false
+      - key: AD_PIX_INSTRUCTIONS
+        sync: false
+      - key: AD_TRACKING_SECRET
+        sync: false

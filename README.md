@@ -1,21 +1,7 @@
-# instagram-api
+# LinkSocial API
+API do LinkSocial para localizar mídia em redes sociais permitidas.
+Sem login, cookies, bypass ou proxy de download. Veja `main.py` para a allowlist e as regras.
 
-API para instagram downloader — extrai o link direto de vídeos a partir da URL.
+Deploy gratuito preparado para Render, serviço `linksocial-api`, endereço esperado `https://linksocial-api.onrender.com`. O frontend gratuito fica em `https://linksocial.pages.dev`; esse endereço já está liberado no CORS.
 
-## Stack
-
-FastAPI · yt-dlp · Pydantic · Uvicorn
-
-## Rodar localmente
-
-```bash
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-## Endpoints
-
-- `POST /extract` — corpo `{"url": "<link do vídeo>"}`; retorna `{"download_url": "..."}`.
-- `GET /download-file?url=<link direto>` — proxy que força o download do arquivo no dispositivo.
-
-Front-end irmão: [instapulse](https://github.com/g1b4-br/instapulse).
+Rodar local: `uvicorn main:app --host 127.0.0.1 --port 8000`
