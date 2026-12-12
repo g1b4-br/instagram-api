@@ -301,6 +301,23 @@ def analytics_report(x_admin_token:str|None=Header(default=None)):
  "client_errors":ANALYTICS["errors"],"backend":backend,"last_event_at":ANALYTICS["last_event_at"],"last_error_at":ANALYTICS["last_error_at"],
  "privacy":"agregado; sem link enviado, texto, IP bruto, replay ou teclas; sessões com hash diário",
  "persistence":"agregados diários e sessões com hash no SQLite de ADS_DB_PATH; no Render gratuito, /tmp pode zerar em reinício/deploy, portanto é medição de teste, não prova definitiva"}
+@app.get("/metrics")
+def public_metrics():
+ # Somente totais agregados do teste; nenhum dado de anunciante ou visitante.
+ db=ads_db()
+ try:
+  ev={r["event"]:r["n"] for r in db.execute("SELECT event,SUM(count) n FROM analytics_daily GROUP BY event")}
+  sessions=db.execute("SELECT COUNT(*) n FROM analytics_sessions").fetchone()["n"]
+  backend={r["kind"]:r["n"] for r in db.execute("SELECT kind,SUM(count) n FROM backend_daily GROUP BY kind")}
+  ads={}
+  for r in db.execute("SELECT space,type,COUNT(*) n FROM ad_events WHERE code LIKE 'HOUSE-%' GROUP BY space,type"):
+   ads.setdefault(r["space"],{})[r["type"]]=r["n"]
+ finally: db.close()
+ if not ev: ev=ANALYTICS["events"]
+ return {"visits":ev.get("page_view",0),"sessions":sessions or len(ANALYTICS["sessions"]),
+ "downloads_started":ev.get("preview_start",0),"previews_success":ev.get("preview_success",0),
+ "download_clicks":ev.get("download_click",0),"backend":backend,"house_ads":ads,
+ "note":"medição agregada do teste gratuito; pode zerar em reinício/deploy do Render free"}
 @app.get("/status")
 def status():
  return {"status":"ok","service":"SocialLink","uptime_seconds":round(time.time()-STARTED_AT),
