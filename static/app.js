@@ -1,5 +1,15 @@
 
 const $=id=>document.getElementById(id);
+/* Idioma da página pré-renderizada (/pt-br/, /en/, /es/). */
+const LANG=(document.documentElement.lang||"pt-BR").toLowerCase().startsWith("en")?"en":(document.documentElement.lang||"").toLowerCase().startsWith("es")?"es":"pt";
+const I18N={
+ en:{incomplete:"That address does not look complete",https:"Enter an address starting with https://",badData:"That link contains data that is not accepted",unsupported:"Social network not supported",missingPost:" detected — the post link is missing",ready:" detected · ready to check",searching:"Searching…",download:"Download",checking:"Checking the post…",slow:"The server may take a few moments to respond…",copied:"Copied",manualCopy:"Manual copy needed",pasted:"Link pasted",pastedNext:"Select “Download” to continue.",pasteKeys:"Paste with the keyboard",pasteDenied:"The browser did not allow automatic clipboard reading. Select the field and use Paste or press Ctrl+V.",dlSelected:n=>`Download selected (${n})`,selectOne:"Select at least one image",dlFile:"Download file",selectImages:n=>`Select the images (${n})`,imageOf:n=>`Image ${n} of the post`,selectImage:n=>`Select image ${n}`,downloading:"Downloading",dlOne:"Download of the selected image started.",dlMany:n=>`Downloading ${n} images, one at a time. If the browser asks, allow multiple downloads.`,linkCopiedBody:"The direct file address was copied.",linkCopied:"Link copied",noText:"No text",noCaption:"This post has no caption to copy.",captionCopiedBody:"The full post caption was copied.",captionCopied:"Caption copied",light:"Turn on light mode",dark:"Turn on dark mode",metricsOff:"Metrics turned off",unstable:"Instability detected",checkLink:"Check the link",noAccess:"That post could not be accessed.",noSafe:"The response did not include a safe download address.",verifyTitle:"Check before downloading",by:"by ",verifyDetail:"Check the thumbnail and caption of the post.",noCaptionPh:"This post has no caption.",previewReady:"Preview available",previewMany:"Select the images you want or keep “All” selected.",previewOne:"Check the thumbnail and caption. If it matches the post you want, select “Download file”.",timeout:"The request timed out. Try again in a few moments.",failed:"The search could not be completed.",notFound:"Content could not be located",notFoundHint:" Check that the address is the post, not the profile."},
+ es:{incomplete:"La dirección indicada no parece estar completa",https:"Indica una dirección que empiece con https://",badData:"Ese enlace contiene datos que no se aceptan",unsupported:"Red social no compatible",missingPost:" detectado — falta el enlace de la publicación",ready:" detectado · listo para consultar",searching:"Buscando…",download:"Descargar",checking:"Consultando la publicación…",slow:"El servidor puede tardar unos instantes en responder…",copied:"Copiado",manualCopy:"Copia manual necesaria",pasted:"Enlace pegado",pastedNext:"Selecciona “Descargar” para continuar.",pasteKeys:"Pega con el teclado",pasteDenied:"El navegador no autorizó la lectura automática del portapapeles. Selecciona el campo y usa Pegar o presiona Ctrl+V.",dlSelected:n=>`Descargar seleccionadas (${n})`,selectOne:"Selecciona al menos una imagen",dlFile:"Descargar archivo",selectImages:n=>`Selecciona las imágenes (${n})`,imageOf:n=>`Imagen ${n} de la publicación`,selectImage:n=>`Seleccionar imagen ${n}`,downloading:"Descargando",dlOne:"Descarga de la imagen seleccionada iniciada.",dlMany:n=>`Descargando ${n} imágenes, una por vez. Si el navegador pregunta, permite varias descargas.`,linkCopiedBody:"La dirección directa del archivo fue copiada.",linkCopied:"Enlace copiado",noText:"Sin texto",noCaption:"Esta publicación no contiene texto para copiar.",captionCopiedBody:"El texto completo de la publicación fue copiado.",captionCopied:"Texto copiado",light:"Activar modo claro",dark:"Activar modo oscuro",metricsOff:"Métricas desactivadas",unstable:"Inestabilidad detectada",checkLink:"Revisa el enlace",noAccess:"No fue posible acceder a esa publicación.",noSafe:"La respuesta no trajo una dirección segura de descarga.",verifyTitle:"Revisa antes de descargar",by:"por ",verifyDetail:"Revisa la miniatura y el texto de la publicación.",noCaptionPh:"Esta publicación no contiene texto.",previewReady:"Vista previa disponible",previewMany:"Selecciona las imágenes deseadas o mantén la opción “Todas” seleccionada.",previewOne:"Revisa la miniatura y el texto. Si corresponde a la publicación deseada, selecciona “Descargar archivo”.",timeout:"La consulta superó el tiempo límite. Inténtalo de nuevo en unos instantes.",failed:"No fue posible completar la búsqueda.",notFound:"No fue posible localizar el contenido",notFoundHint:" Verifica que la dirección corresponda a la publicación, no al perfil."},
+ pt:{incomplete:"O endereço informado não parece estar completo",https:"Informe um endereço iniciado por https://",badData:"Esse link contém dados que não são aceitos",unsupported:"Rede social não suportada",missingPost:" detectado — falta o link da publicação",ready:" detectado · pronto para consulta",searching:"Buscando…",download:"Baixar",checking:"Consultando a publicação…",slow:"O servidor pode levar alguns instantes para responder…",copied:"Copiado",manualCopy:"Cópia manual necessária",pasted:"Link colado",pastedNext:"Selecione “Baixar” para continuar.",pasteKeys:"Cole com o teclado",pasteDenied:"O navegador não autorizou a leitura automática da área de transferência. Selecione o campo e utilize a opção Colar ou pressione Ctrl+V.",dlSelected:n=>`Baixar selecionadas (${n})`,selectOne:"Selecione ao menos uma imagem",dlFile:"Baixar arquivo",selectImages:n=>`Selecione as imagens (${n})`,imageOf:n=>`Imagem ${n} da publicação`,selectImage:n=>`Selecionar imagem ${n}`,downloading:"Baixando",dlOne:"Download da imagem selecionada iniciado.",dlMany:n=>`Baixando ${n} imagens, uma por vez. Se o navegador perguntar, permita vários downloads.`,linkCopiedBody:"O endereço direto do arquivo foi copiado.",linkCopied:"Link copiado",noText:"Sem texto",noCaption:"Esta publicação não contém legenda para copiar.",captionCopiedBody:"A legenda completa da publicação foi copiada.",captionCopied:"Legenda copiada",light:"Ativar modo claro",dark:"Ativar modo escuro",metricsOff:"Métricas desativadas",unstable:"Instabilidade detectada",checkLink:"Confira o link",noAccess:"Não foi possível acessar essa publicação.",noSafe:"A resposta não trouxe um endereço seguro de download.",verifyTitle:"Verifique antes de baixar",by:"por ",verifyDetail:"Verifique a miniatura e a legenda da publicação.",noCaptionPh:"Esta publicação não contém legenda.",previewReady:"Pré-visualização disponível",previewMany:"Selecione as imagens desejadas ou mantenha a opção “Todas” selecionada.",previewOne:"Verifique a miniatura e a legenda. Se corresponder à publicação desejada, selecione “Baixar arquivo”.",timeout:"A consulta excedeu o tempo limite. Tente novamente em alguns instantes.",failed:"Não foi possível concluir a busca.",notFound:"Não foi possível localizar o conteúdo",notFoundHint:" Verifique se o endereço corresponde à publicação, e não ao perfil."}
+};
+const T=I18N[LANG];
+document.querySelectorAll(".lang-selector a").forEach(a=>a.addEventListener("click",()=>{try{localStorage.setItem("sociallink-lang",a.getAttribute("hreflang"))}catch(e){}document.cookie="sociallink-lang="+a.getAttribute("hreflang")+";path=/;max-age=31536000;samesite=lax"}));
+
 /* Teste público: portal de anunciantes preservado, mas oculto e inacessível.
    Para reativar depois da migração, altere para true E ligue
    ADVERTISER_PORTAL_ENABLED=true no backend. */
@@ -61,13 +71,13 @@ function inspect(raw){
   const value=raw.trim();
   if(!value) return {state:"empty",text:""};
   let parsed;
-  try{parsed=new URL(value)}catch(e){return {state:"invalid",text:"O endereço informado não parece estar completo"}}
-  if(parsed.protocol!=="https:") return {state:"invalid",text:"Informe um endereço iniciado por https://"};
-  if(parsed.username||parsed.password||(parsed.port&&parsed.port!=="443")) return {state:"invalid",text:"Esse link contém dados que não são aceitos"};
+  try{parsed=new URL(value)}catch(e){return {state:"invalid",text:T.incomplete}}
+  if(parsed.protocol!=="https:") return {state:"invalid",text:T.https};
+  if(parsed.username||parsed.password||(parsed.port&&parsed.port!=="443")) return {state:"invalid",text:T.badData};
   const platform=platformFor(parsed.hostname);
-  if(!platform) return {state:"invalid",text:"Rede social não suportada"};
-  if(!parsed.pathname||parsed.pathname==="/") return {state:"invalid",platform,text:platform+" detectado — falta o link da publicação"};
-  return {state:"valid",platform,text:platform+" detectado · pronto para consulta"};
+  if(!platform) return {state:"invalid",text:T.unsupported};
+  if(!parsed.pathname||parsed.pathname==="/") return {state:"invalid",platform,text:platform+T.missingPost};
+  return {state:"valid",platform,text:platform+T.ready};
 }
 function refreshField(){
   const info=inspect(urlInput.value);
@@ -90,12 +100,12 @@ function setBusy(value){
   busy=value;go.disabled=value;go.classList.toggle("is-busy",value);$("paste").disabled=value;urlInput.readOnly=value;
   form.setAttribute("aria-busy",value?"true":"false");
   $("progress").classList.toggle("active",value);
-  goLabel.textContent=value?"Buscando…":"Baixar";
+  goLabel.textContent=value?T.searching:T.download;
   if(value){
     const started=Date.now();$("elapsed").textContent="0s";
-    $("progress-label").textContent="Consultando a publicação…";
+    $("progress-label").textContent=T.checking;
     elapsedTimer=setInterval(()=>{$("elapsed").textContent=Math.floor((Date.now()-started)/1000)+"s"},500);
-    wakeTimer=setTimeout(()=>{$("progress-label").textContent="O servidor pode levar alguns instantes para responder…"},4500);
+    wakeTimer=setTimeout(()=>{$("progress-label").textContent=T.slow},4500);
   }else{
     clearInterval(elapsedTimer);clearTimeout(wakeTimer);
   }
@@ -108,9 +118,9 @@ function showToast(text){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
 }
-async function copyText(text,success,title="Copiado"){
+async function copyText(text,success,title=T.copied){
   try{await navigator.clipboard.writeText(text);clearMessage();showToast(title);return true}
-  catch(e){showMessage("info","Cópia manual necessária",text);return false}
+  catch(e){showMessage("info",T.manualCopy,text);return false}
 }
 
 const platformsBox=$("platforms");
@@ -137,10 +147,10 @@ $("paste").addEventListener("click",async()=>{
     const text=await navigator.clipboard.readText();
     if(!text.trim()) throw new Error("empty");
     urlInput.value=text.trim();refreshField();urlInput.focus();track("paste_success",{platform:inspect(text.trim()).platform||undefined});
-    showMessage("info","Link colado","Selecione “Baixar” para continuar.");
+    showMessage("info",T.pasted,T.pastedNext);
   }catch(e){
     urlInput.focus();
-    showMessage("info","Cole com o teclado","O navegador não autorizou a leitura automática da área de transferência. Selecione o campo e utilize a opção Colar ou pressione Ctrl+V.");
+    showMessage("info",T.pasteKeys,T.pasteDenied);
   }
 });
 
@@ -153,7 +163,7 @@ function syncSelection(){
   all.checked=checks.length>0&&sel.length===checks.length;
   all.indeterminate=sel.length>0&&sel.length<checks.length;
   if(currentItems.length>1){
-    $("download-label").textContent=sel.length?`Baixar selecionadas (${sel.length})`:"Selecione ao menos uma imagem";
+    $("download-label").textContent=sel.length?T.dlSelected(sel.length):T.selectOne;
     download.classList.toggle("is-disabled",!sel.length);
     if(sel.length) download.href=sel[0].download_url;
   }
@@ -161,14 +171,14 @@ function syncSelection(){
 function renderCarousel(items){
   currentItems=Array.isArray(items)?items.filter(i=>i&&String(i.download_url||"").startsWith("https://")):[];
   const box=$("carousel"),grid=$("carousel-grid");grid.innerHTML="";
-  if(currentItems.length<=1){box.hidden=true;$("download-label").textContent="Baixar arquivo";download.classList.remove("is-disabled");return}
-  $("carousel-title").textContent=`Selecione as imagens (${currentItems.length})`;
+  if(currentItems.length<=1){box.hidden=true;$("download-label").textContent=T.dlFile;download.classList.remove("is-disabled");return}
+  $("carousel-title").textContent=T.selectImages(currentItems.length);
   currentItems.forEach((item,idx)=>{
     const label=document.createElement("label");label.className="carousel-item";
-    const img=document.createElement("img");img.alt=`Imagem ${idx+1} da publicação`;img.loading="lazy";img.decoding="async";img.fetchPriority="low";img.referrerPolicy="no-referrer";
+    const img=document.createElement("img");img.alt=T.imageOf(idx+1);img.loading="lazy";img.decoding="async";img.fetchPriority="low";img.referrerPolicy="no-referrer";
     img.src=(item.thumbnail_url&&String(item.thumbnail_url).startsWith("https://"))?item.thumbnail_url:item.download_url;
     img.onerror=()=>{img.style.opacity=".25"};
-    const check=document.createElement("input");check.type="checkbox";check.className="circle-check carousel-check";check.checked=true;check.dataset.idx=idx;check.setAttribute("aria-label",`Selecionar imagem ${idx+1}`);
+    const check=document.createElement("input");check.type="checkbox";check.className="circle-check carousel-check";check.checked=true;check.dataset.idx=idx;check.setAttribute("aria-label",T.selectImage(idx+1));
     check.addEventListener("change",syncSelection);
     const num=document.createElement("span");num.className="num";num.textContent=String(idx+1);
     label.append(img,check,num);grid.appendChild(label);
@@ -182,18 +192,18 @@ download.addEventListener("click",async e=>{downloaded=true;track("download_clic
   if(currentItems.length<=1) return;
   e.preventDefault();
   const sel=selectedItems();if(!sel.length) return;
-  showMessage("info","Baixando",sel.length===1?"Download da imagem selecionada iniciado.":`Baixando ${sel.length} imagens, uma por vez. Se o navegador perguntar, permita vários downloads.`);
+  showMessage("info",T.downloading,sel.length===1?T.dlOne:T.dlMany(sel.length));
   for(const item of sel){
     const a=document.createElement("a");a.href=item.download_url;a.target="_blank";a.rel="noopener noreferrer";a.download=item.filename||"sociallink";
     document.body.appendChild(a);a.click();a.remove();
     await new Promise(r=>setTimeout(r,800));
   }
 });
-$("copy-result").addEventListener("click",()=>{track("copy_link");return copyText(download.href,"O endereço direto do arquivo foi copiado.","Link copiado")});
+$("copy-result").addEventListener("click",()=>{track("copy_link");return copyText(download.href,T.linkCopiedBody,T.linkCopied)});
 $("copy-caption").addEventListener("click",async()=>{track("copy_text");
   const text=$("caption-text").value;
-  if(!text){showMessage("info","Sem texto","Esta publicação não contém legenda para copiar.");return}
-  const ok=await copyText(text,"A legenda completa da publicação foi copiada.","Legenda copiada");
+  if(!text){showMessage("info",T.noText,T.noCaption);return}
+  const ok=await copyText(text,T.captionCopiedBody,T.captionCopied);
   if(!ok){$("caption-text").focus();$("caption-text").select()}
 });
 $("again").addEventListener("click",()=>{
@@ -201,7 +211,7 @@ $("again").addEventListener("click",()=>{
 });
 function syncThemeButton(){
   const dark=document.documentElement.dataset.theme==="dark";
-  const label=dark?"Ativar modo claro":"Ativar modo escuro";
+  const label=dark?T.light:T.dark;
   $("theme").setAttribute("aria-pressed",dark?"true":"false");
   $("theme").setAttribute("aria-label",label);
   $("theme").title=label;
@@ -254,13 +264,13 @@ addEventListener("unhandledrejection",()=>track("client_error",{target:"api"}));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){track("heartbeat",{value:Math.round((Date.now()-startedAt)/1000)});flushAnalytics(true)}});
 addEventListener("pagehide",()=>{if(previewStarted&&!downloaded)track("abandon");track("heartbeat",{value:Math.round((Date.now()-startedAt)/1000)});flushAnalytics(true)});
 $("analytics-optout").addEventListener("click",()=>{
- try{localStorage.setItem("sociallink-analytics","off")}catch(e){} eventQueue=[];showToast("Métricas desativadas");
+ try{localStorage.setItem("sociallink-analytics","off")}catch(e){} eventQueue=[];showToast(T.metricsOff);
 });
 async function checkStatus(){
  const pill=$("service-status");
  try{const r=await fetch(API_URL+"/status",{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
   pill.className="status-pill online";pill.querySelector("span").textContent="Online";track("status_online");
- }catch(e){pill.className="status-pill offline";pill.querySelector("span").textContent="Instabilidade detectada";track("status_offline")}
+ }catch(e){pill.className="status-pill offline";pill.querySelector("span").textContent=T.unstable;track("status_offline")}
 }
 checkStatus();setInterval(checkStatus,60000);
 
@@ -706,7 +716,7 @@ form.addEventListener("submit",async event=>{
   clearMessage();result.classList.remove("show");
   const info=refreshField();
   if(info.state!=="valid"){
-    showMessage("error","Confira o link",info.text+".");
+    showMessage("error",T.checkLink,info.text+".");
     urlInput.focus();return;
   }
   previewStarted=true;track("preview_start",{platform:info.platform});setBusy(true);
@@ -719,28 +729,28 @@ form.addEventListener("submit",async event=>{
       signal:controller.signal
     });
     const data=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(data.detail||"Não foi possível acessar essa publicação.");
-    if(!data.download_url||!String(data.download_url).startsWith("https://")) throw new Error("A resposta não trouxe um endereço seguro de download.");
+    if(!response.ok) throw new Error(data.detail||T.noAccess);
+    if(!data.download_url||!String(data.download_url).startsWith("https://")) throw new Error(T.noSafe);
     download.href=data.download_url;
     renderCarousel(data.items);
-    $("result-title").textContent="Verifique antes de baixar";
-    $("result-detail").textContent=[data.title,data.uploader?"por "+data.uploader:""].filter(Boolean).join(" · ")||"Verifique a miniatura e a legenda da publicação.";
+    $("result-title").textContent=T.verifyTitle;
+    $("result-detail").textContent=[data.title,data.uploader?T.by+data.uploader:""].filter(Boolean).join(" · ")||T.verifyDetail;
     const preview=$("preview"),previewImg=$("preview-img");
     if(currentItems.length>1){preview.hidden=true;previewImg.removeAttribute("src")}else if(data.thumbnail_url&&String(data.thumbnail_url).startsWith("https://")){
       previewImg.classList.remove("loaded");previewImg.onload=()=>previewImg.classList.add("loaded");previewImg.onerror=()=>{preview.hidden=true};
       previewImg.src=data.thumbnail_url;preview.hidden=false;
     }else{preview.hidden=true;previewImg.removeAttribute("src")}
     $("caption-text").value=data.caption||"";
-    $("caption-text").placeholder="Esta publicação não contém legenda.";
+    $("caption-text").placeholder=T.noCaptionPh;
     $("copy-caption").disabled=!data.caption;
     track("preview_success",{platform:info.platform});result.classList.add("show");
-    showMessage("info","Pré-visualização disponível",currentItems.length>1?"Selecione as imagens desejadas ou mantenha a opção “Todas” selecionada.":"Verifique a miniatura e a legenda. Se corresponder à publicação desejada, selecione “Baixar arquivo”.");
+    showMessage("info",T.previewReady,currentItems.length>1?T.previewMany:T.previewOne);
     result.focus({preventScroll:false});
   }catch(error){
     const text=error.name==="AbortError"
-      ?"A consulta excedeu o tempo limite. Tente novamente em alguns instantes."
-      :(error.message||"Não foi possível concluir a busca.");
-    track("preview_error",{target:error.name==="AbortError"?"timeout":"api",platform:info.platform});showMessage("error","Não foi possível localizar o conteúdo",text+" Verifique se o endereço corresponde à publicação, e não ao perfil.");
+      ?T.timeout
+      :(error.message||T.failed);
+    track("preview_error",{target:error.name==="AbortError"?"timeout":"api",platform:info.platform});showMessage("error",T.notFound,text+T.notFoundHint);
   }finally{
     clearTimeout(timeout);setBusy(false);
   }

@@ -43,9 +43,48 @@ app=FastAPI(title="LinkSocial API",version="1.0.0",docs_url=None,redoc_url=None,
 app.add_middleware(CORSMiddleware,allow_origins=ORIGINS,allow_credentials=False,
  allow_methods=["GET","POST"],allow_headers=["Content-Type","X-Admin-Token"],max_age=600)
 STATIC_DIR=Path(__file__).parent/"static"
+SITE_BASE="https://instagram-api-xd5f.onrender.com"
+LOCALE_PATHS={"pt-br":"/pt-br/","en":"/en/","es":"/es/"}
+def preferred_locale(request:Request):
+ """Idioma escolhido (cookie do seletor) vence; depois Accept-Language do navegador."""
+ cookie=(request.cookies.get("sociallink-lang") or "").lower()
+ for loc in LOCALE_PATHS:
+  if cookie.startswith(loc[:2]): return loc
+ header=request.headers.get("accept-language") or ""
+ ranked=[]
+ for part in header.split(","):
+  bits=[b.strip() for b in part.split(";")]
+  if not bits or not bits[0]: continue
+  quality=1.0
+  for param in bits[1:]:
+   if param.startswith("q="):
+    try: quality=float(param[2:])
+    except ValueError: quality=0.0
+  ranked.append((quality,bits[0].lower()))
+ for _quality,tag in sorted(ranked,reverse=True):
+  for loc in LOCALE_PATHS:
+   if tag==loc or tag.startswith(loc[:2]+"-") or tag==loc[:2]: return loc
+ return None
 @app.get("/",include_in_schema=False)
-async def sociallink_home():
- return FileResponse(STATIC_DIR/"index.html",media_type="text/html")
+async def sociallink_home(request:Request):
+ # Raiz é o x-default: quem chega com idioma de navegador vai para a sua
+ # versão (302, reversível pelo seletor); sem sinal de idioma, serve a
+ # versão em inglês com links para todos os idiomas.
+ locale=preferred_locale(request)
+ if locale:
+  return RedirectResponse(LOCALE_PATHS[locale],status_code=302)
+ return FileResponse(STATIC_DIR/"en"/"index.html",media_type="text/html")
+@app.get("/pt-br/",include_in_schema=False)
+@app.get("/en/",include_in_schema=False)
+@app.get("/es/",include_in_schema=False)
+async def sociallink_locale(request:Request):
+ locale=request.url.path.strip("/")
+ return FileResponse(STATIC_DIR/locale/"index.html",media_type="text/html")
+@app.get("/pt-br",include_in_schema=False)
+@app.get("/en",include_in_schema=False)
+@app.get("/es",include_in_schema=False)
+async def sociallink_locale_slash(request:Request):
+ return RedirectResponse(request.url.path+"/",status_code=301)
 @app.get("/style.css",include_in_schema=False)
 async def sociallink_style():
  return FileResponse(STATIC_DIR/"style.css",media_type="text/css")
@@ -54,10 +93,21 @@ async def sociallink_app():
  return FileResponse(STATIC_DIR/"app.js",media_type="text/javascript")
 @app.get("/robots.txt",include_in_schema=False)
 async def robots_txt():
- return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /ads/\nDisallow: /analytics/\nDisallow: /metrics\nSitemap: https://instagram-api-xd5f.onrender.com/sitemap.xml\n")
+ return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /ads/\nDisallow: /analytics/\nDisallow: /metrics\nSitemap: "+SITE_BASE+"/sitemap.xml\n")
 @app.get("/sitemap.xml",include_in_schema=False)
 async def sitemap_xml():
- return PlainTextResponse('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://instagram-api-xd5f.onrender.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n',media_type="application/xml")
+ alternates="".join(
+  f'<xhtml:link rel="alternate" hreflang="{hreflang}" href="{SITE_BASE}{path}"/>'
+  for hreflang,path in (("pt-BR","/pt-br/"),("en","/en/"),("es","/es/"),("x-default","/")))
+ urls="".join(
+  f"<url><loc>{SITE_BASE}{path}</loc>{alternates}"
+  "<changefreq>weekly</changefreq><priority>1.0</priority></url>"
+  for path in ("/","/pt-br/","/en/","/es/"))
+ return PlainTextResponse(
+  '<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+  'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+  +urls+"</urlset>\n",media_type="application/xml")
 _hits:dict[str,deque[float]]=defaultdict(deque); _sem=asyncio.Semaphore(2)
 
 @app.middleware("http")
