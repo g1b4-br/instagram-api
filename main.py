@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import yt_dlp
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 log = logging.getLogger("linksocial")
@@ -52,6 +52,12 @@ async def sociallink_style():
 @app.get("/app.js",include_in_schema=False)
 async def sociallink_app():
  return FileResponse(STATIC_DIR/"app.js",media_type="text/javascript")
+@app.get("/robots.txt",include_in_schema=False)
+async def robots_txt():
+ return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /ads/\nDisallow: /analytics/\nDisallow: /metrics\nSitemap: https://instagram-api-xd5f.onrender.com/sitemap.xml\n")
+@app.get("/sitemap.xml",include_in_schema=False)
+async def sitemap_xml():
+ return PlainTextResponse('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://instagram-api-xd5f.onrender.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n',media_type="application/xml")
 _hits:dict[str,deque[float]]=defaultdict(deque); _sem=asyncio.Semaphore(2)
 
 @app.middleware("http")
