@@ -23,7 +23,7 @@ ALLOWED_HOSTS = {
  "snapchat.com":"Snapchat","threads.net":"Threads","threads.com":"Threads","bsky.app":"Bluesky",
 }
 # YouTube fica fora: baixar fora dos recursos oficiais viola os termos.
-ORIGINS=[o.strip() for o in os.getenv("ALLOWED_ORIGINS","https://sociallink.pages.dev,https://linksocial.pages.dev,https://midia.freegamehunters.com,https://sociallink.freegamehunters.com,https://linksocial.freegamehunters.com,http://localhost:8000,http://127.0.0.1:8000").split(",") if o.strip()]
+ORIGINS=[o.strip() for o in os.getenv("ALLOWED_ORIGINS","https://sociallink-d87.pages.dev,https://sociallink.pages.dev,https://linksocial.pages.dev,https://midia.freegamehunters.com,https://sociallink.freegamehunters.com,https://linksocial.freegamehunters.com,http://localhost:8000,http://127.0.0.1:8000").split(",") if o.strip()]
 RATE_LIMIT=int(os.getenv("RATE_LIMIT_PER_HOUR","20"))
 DB_PATH=os.getenv("ADS_DB_PATH","/tmp/sociallink-ads.sqlite3")
 TIMEOUT=float(os.getenv("EXTRACT_TIMEOUT_SECONDS","45"))

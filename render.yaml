@@ -10,7 +10,7 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.3"
       - key: ALLOWED_ORIGINS
-        value: https://sociallink.pages.dev,https://linksocial.pages.dev,https://midia.freegamehunters.com,https://sociallink.freegamehunters.com,https://linksocial.freegamehunters.com
+        value: https://sociallink-d87.pages.dev,https://sociallink.pages.dev,https://linksocial.pages.dev,https://midia.freegamehunters.com,https://sociallink.freegamehunters.com,https://linksocial.freegamehunters.com
       - key: RATE_LIMIT_PER_HOUR
         value: "20"
       - key: ADMIN_REPORT_TOKEN
