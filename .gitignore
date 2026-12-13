@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# cache de dicionários de ortografia (baixar: ortografia.py --baixar)
+dicionarios/cache/
