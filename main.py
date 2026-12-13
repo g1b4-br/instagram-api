@@ -44,12 +44,27 @@ app.add_middleware(CORSMiddleware,allow_origins=ORIGINS,allow_credentials=False,
  allow_methods=["GET","POST"],allow_headers=["Content-Type","X-Admin-Token"],max_age=600)
 STATIC_DIR=Path(__file__).parent/"static"
 SITE_BASE="https://instagram-api-xd5f.onrender.com"
-LOCALE_PATHS={"pt-br":"/pt-br/","en":"/en/","es":"/es/"}
+# i18n: dicionário central (i18n.json) -> páginas pré-renderizadas em memória,
+# uma por língua/variante regional, servidas em /<idioma>/ (indexáveis).
+from build_locales import LOCALES, render_all
+from fastapi.responses import HTMLResponse
+PAGES=render_all()
+# Língua base -> variante principal quando o navegador não indica região.
+PRIMARY_LOCALE={"pt":"pt-br","en":"en","es":"es","zh":"zh-cn","no":"nb","nn":"nb",
+ "fil":"tl","iw":"he","in":"id","jw":"id"}
+def match_locale(tag:str):
+ tag=tag.strip().lower().replace("_","-")
+ if not tag: return None
+ for path,meta in LOCALES.items():
+  if tag==path or tag==meta["hreflang"].lower(): return path
+ base=tag.split("-")[0]
+ if tag.startswith("zh-") and any(r in tag for r in ("tw","hk","mo","hant")): return "zh-tw"
+ if base in PRIMARY_LOCALE: return PRIMARY_LOCALE[base]
+ return base if base in LOCALES else None
 def preferred_locale(request:Request):
- """Idioma escolhido (cookie do seletor) vence; depois Accept-Language do navegador."""
- cookie=(request.cookies.get("sociallink-lang") or "").lower()
- for loc in LOCALE_PATHS:
-  if cookie.startswith(loc[:2]): return loc
+ """Idioma escolhido (cookie do seletor) vence; depois Accept-Language."""
+ cookie=(request.cookies.get("sociallink-lang") or "").strip().lower()
+ if cookie in LOCALES: return cookie
  header=request.headers.get("accept-language") or ""
  ranked=[]
  for part in header.split(","):
@@ -60,31 +75,31 @@ def preferred_locale(request:Request):
    if param.startswith("q="):
     try: quality=float(param[2:])
     except ValueError: quality=0.0
-  ranked.append((quality,bits[0].lower()))
+  ranked.append((quality,bits[0]))
  for _quality,tag in sorted(ranked,reverse=True):
-  for loc in LOCALE_PATHS:
-   if tag==loc or tag.startswith(loc[:2]+"-") or tag==loc[:2]: return loc
+  locale=match_locale(tag)
+  if locale: return locale
  return None
 @app.get("/",include_in_schema=False)
 async def sociallink_home(request:Request):
  # Raiz é o x-default: quem chega com idioma de navegador vai para a sua
  # versão (302, reversível pelo seletor); sem sinal de idioma, serve a
- # versão em inglês com links para todos os idiomas.
+ # versão em inglês com o seletor de todas as línguas.
  locale=preferred_locale(request)
  if locale:
-  return RedirectResponse(LOCALE_PATHS[locale],status_code=302)
- return FileResponse(STATIC_DIR/"en"/"index.html",media_type="text/html")
-@app.get("/pt-br/",include_in_schema=False)
-@app.get("/en/",include_in_schema=False)
-@app.get("/es/",include_in_schema=False)
-async def sociallink_locale(request:Request):
- locale=request.url.path.strip("/")
- return FileResponse(STATIC_DIR/locale/"index.html",media_type="text/html")
-@app.get("/pt-br",include_in_schema=False)
-@app.get("/en",include_in_schema=False)
-@app.get("/es",include_in_schema=False)
-async def sociallink_locale_slash(request:Request):
- return RedirectResponse(request.url.path+"/",status_code=301)
+  return RedirectResponse(f"/{locale}/",status_code=302)
+ return HTMLResponse(PAGES["en"])
+def _locale_page(locale:str):
+ async def handler(request:Request):
+  return HTMLResponse(PAGES[locale])
+ return handler
+def _locale_redirect(locale:str):
+ async def handler(request:Request):
+  return RedirectResponse(f"/{locale}/",status_code=301)
+ return handler
+for _locale in LOCALES:
+ app.get(f"/{_locale}/",include_in_schema=False)(_locale_page(_locale))
+ app.get(f"/{_locale}",include_in_schema=False)(_locale_redirect(_locale))
 @app.get("/style.css",include_in_schema=False)
 async def sociallink_style():
  return FileResponse(STATIC_DIR/"style.css",media_type="text/css")
@@ -97,12 +112,13 @@ async def robots_txt():
 @app.get("/sitemap.xml",include_in_schema=False)
 async def sitemap_xml():
  alternates="".join(
-  f'<xhtml:link rel="alternate" hreflang="{hreflang}" href="{SITE_BASE}{path}"/>'
-  for hreflang,path in (("pt-BR","/pt-br/"),("en","/en/"),("es","/es/"),("x-default","/")))
+  f'<xhtml:link rel="alternate" hreflang="{meta["hreflang"]}" href="{SITE_BASE}/{path}/"/>'
+  for path,meta in LOCALES.items())
+ alternates+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_BASE}/"/>'
  urls="".join(
   f"<url><loc>{SITE_BASE}{path}</loc>{alternates}"
   "<changefreq>weekly</changefreq><priority>1.0</priority></url>"
-  for path in ("/","/pt-br/","/en/","/es/"))
+  for path in ["/"]+[f"/{locale}/" for locale in LOCALES])
  return PlainTextResponse(
   '<?xml version="1.0" encoding="UTF-8"?>\n'
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
