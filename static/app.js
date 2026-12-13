@@ -6,10 +6,10 @@ const T=window.SOCIALLINK_I18N||{};
 const fmt=(text,n)=>String(text||"").replace("{n}",n);
 const langSelect=document.getElementById("lang-select");
 if(langSelect)langSelect.addEventListener("change",()=>{
-  const path=langSelect.value,code=path.replace(/\//g,"");
+  const code=langSelect.value;
   try{localStorage.setItem("sociallink-lang",code)}catch(e){}
   document.cookie="sociallink-lang="+code+";path=/;max-age=31536000;samesite=lax";
-  location.href=path;
+  location.href="/";
 });
 
 /* Teste público: portal de anunciantes preservado, mas oculto e inacessível.

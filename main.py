@@ -44,11 +44,12 @@ app.add_middleware(CORSMiddleware,allow_origins=ORIGINS,allow_credentials=False,
  allow_methods=["GET","POST"],allow_headers=["Content-Type","X-Admin-Token"],max_age=600)
 STATIC_DIR=Path(__file__).parent/"static"
 SITE_BASE="https://instagram-api-xd5f.onrender.com"
-# i18n: dicionário central (i18n.json) -> páginas pré-renderizadas em memória,
-# uma por língua/variante regional, servidas em /<idioma>/ (indexáveis).
-from build_locales import LOCALES, render_all
+# Páginas indexáveis: raiz + uma por tarefa real. Idioma é só apresentação
+# para quem entra (mesma URL /, canonical única, sem páginas em escala).
+from build_locales import LOCALES, TASKS, render_all, render_all_tasks
 from fastapi.responses import HTMLResponse
 PAGES=render_all()
+TASK_PAGES=render_all_tasks()
 # Língua base -> variante principal quando o navegador não indica região.
 PRIMARY_LOCALE={"pt":"pt-br","en":"en","es":"es","zh":"zh-cn","no":"nb","nn":"nb",
  "fil":"tl","iw":"he","in":"id","jw":"id"}
@@ -82,24 +83,28 @@ def preferred_locale(request:Request):
  return None
 @app.get("/",include_in_schema=False)
 async def sociallink_home(request:Request):
- # Raiz é o x-default: quem chega com idioma de navegador vai para a sua
- # versão (302, reversível pelo seletor); sem sinal de idioma, serve a
- # versão em inglês com o seletor de todas as línguas.
- locale=preferred_locale(request)
- if locale:
-  return RedirectResponse(f"/{locale}/",status_code=302)
- return HTMLResponse(PAGES["en"])
-def _locale_page(locale:str):
+ # Mesma URL para todo mundo: quem entra vê a interface na sua língua
+ # (cookie do seletor, depois Accept-Language); sem sinal, pt-BR.
+ # Canonical única na raiz, sem hreflang nem páginas por idioma.
+ locale=preferred_locale(request) or "pt-br"
+ return HTMLResponse(PAGES[locale])
+def _task_page(slug:str):
  async def handler(request:Request):
-  return HTMLResponse(PAGES[locale])
+  return HTMLResponse(TASK_PAGES[slug])
  return handler
-def _locale_redirect(locale:str):
+def _task_redirect(slug:str):
  async def handler(request:Request):
-  return RedirectResponse(f"/{locale}/",status_code=301)
+  return RedirectResponse(f"/{slug}/",status_code=301)
  return handler
+for _slug in TASKS:
+ app.get(f"/{_slug}/",include_in_schema=False)(_task_page(_slug))
+ app.get(f"/{_slug}",include_in_schema=False)(_task_redirect(_slug))
+async def _legacy_locale_redirect(request:Request):
+ # URLs antigas /<idioma>/ das 83 línguas: 301 para a raiz, sem página nova.
+ return RedirectResponse("/",status_code=301)
 for _locale in LOCALES:
- app.get(f"/{_locale}/",include_in_schema=False)(_locale_page(_locale))
- app.get(f"/{_locale}",include_in_schema=False)(_locale_redirect(_locale))
+ app.get(f"/{_locale}/",include_in_schema=False)(_legacy_locale_redirect)
+ app.get(f"/{_locale}",include_in_schema=False)(_legacy_locale_redirect)
 @app.get("/style.css",include_in_schema=False)
 async def sociallink_style():
  return FileResponse(STATIC_DIR/"style.css",media_type="text/css")
@@ -111,19 +116,27 @@ async def robots_txt():
  return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /ads/\nDisallow: /analytics/\nDisallow: /metrics\nSitemap: "+SITE_BASE+"/sitemap.xml\n")
 @app.get("/sitemap.xml",include_in_schema=False)
 async def sitemap_xml():
- alternates="".join(
-  f'<xhtml:link rel="alternate" hreflang="{meta["hreflang"]}" href="{SITE_BASE}/{path}/"/>'
-  for path,meta in LOCALES.items())
- alternates+=f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_BASE}/"/>'
+ # Sitemap limpo: só URLs que merecem indexação (raiz + tarefas reais).
+ paths=["/"]+[f"/{slug}/" for slug in TASKS]
  urls="".join(
-  f"<url><loc>{SITE_BASE}{path}</loc>{alternates}"
-  "<changefreq>weekly</changefreq><priority>1.0</priority></url>"
-  for path in ["/"]+[f"/{locale}/" for locale in LOCALES])
+  f"<url><loc>{SITE_BASE}{path}</loc>"
+  "<changefreq>weekly</changefreq><priority>"
+  +("1.0" if path=="/" else "0.8")+"</priority></url>"
+  for path in paths)
  return PlainTextResponse(
   '<?xml version="1.0" encoding="UTF-8"?>\n'
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-  'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   +urls+"</urlset>\n",media_type="application/xml")
+@app.get("/llms.txt",include_in_schema=False)
+async def llms_txt():
+ lines=["# SocialLink","",
+  "Ferramenta gratuita para baixar vídeos, fotos e carrosséis públicos de "
+  "redes sociais a partir do link da publicação. Não pede senha e não "
+  "acessa conta privada.","",
+  f"- Página principal: {SITE_BASE}/"]
+ lines+=[f"- Baixar do {task['name']}: {SITE_BASE}/{slug}/"
+         for slug,task in TASKS.items()]
+ return PlainTextResponse("\n".join(lines)+"\n")
 _hits:dict[str,deque[float]]=defaultdict(deque); _sem=asyncio.Semaphore(2)
 
 @app.middleware("http")
